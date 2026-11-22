@@ -250,7 +250,7 @@ test('the admin wears the palette of the home page\'s mockup, unless config/site
     $this->withoutVite();
     config(['site.palette' => $named]);
     File::ensureDirectoryExists("{$this->folder}/layouts");
-    File::put("{$this->folder}/layouts/pages.home.json", '{"layout": "split", "theme": "harbour", "regions": {}}');
+    File::put("{$this->folder}/layouts/pages.home.json", '{"layout": "open", "theme": "harbour", "regions": {}}');
 
     servePages($this->folder, [aPage('pages.home', '/'), aPage('pages.menu', '/menu', ['label' => 'Menu'])]);
 
@@ -343,7 +343,7 @@ test('ui:pages lists each page with its route, whether its view and its mockup e
     File::ensureDirectoryExists("{$this->folder}/views/pages");
     File::put("{$this->folder}/views/pages/menu.blade.php", 'Menu');
     File::ensureDirectoryExists("{$this->folder}/layouts");
-    File::put("{$this->folder}/layouts/pages.menu.json", '{"layout": "carte", "regions": {}}');
+    File::put("{$this->folder}/layouts/pages.menu.json", '{"layout": "open", "regions": {}}');
     View::addLocation("{$this->folder}/views");
     app()->instance(Pages::class, new Pages($manifest));
 
@@ -372,7 +372,7 @@ test('ui:layout --path builds a page and routes it in one command, and nothing w
     File::ensureDirectoryExists("{$site}/resources/layouts");
     File::link(base_path('stubs'), "{$site}/stubs");
     File::link(base_path('resources/components.php'), "{$site}/resources/components.php");
-    File::put("{$site}/resources/layouts/pages.menu.json", '{"layout": "carte", "regions": {"lead": ["section"]}}');
+    File::put("{$site}/resources/layouts/pages.menu.json", '{"layout": "open", "regions": {"main": ["section"]}}');
     app()->setBasePath($site);
     app()->instance(Pages::class, new Pages(resource_path('pages.json')));
     View::addLocation("{$site}/resources/views");

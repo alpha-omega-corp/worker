@@ -58,15 +58,11 @@ test('an unknown component is refused rather than skipped', function () {
 test('a layout\'s regions are the markers in its stub', function () {
     $layouts = kit()->layouts();
 
-    expect(array_keys($layouts))->toBe(['board', 'carte', 'console', 'focus', 'journal', 'marketing', 'poster', 'split', 'stacked', 'workspace'])
+    expect(array_keys($layouts))->toBe(['console', 'focus', 'open', 'stacked', 'workspace'])
         ->and($layouts['console']['regions'])->toBe(['nav', 'header', 'main'])
         ->and($layouts['console']['summary'])->toStartWith('A persistent sidebar')
-        ->and($layouts['marketing']['regions'])->toBe(['nav', 'hero', 'main', 'band', 'footer'])
-        ->and($layouts['split']['regions'])->toBe(['nav', 'hero', 'visit', 'main', 'footer'])
-        ->and($layouts['carte']['regions'])->toBe(['nav', 'lead', 'offer', 'visit', 'main', 'band', 'footer'])
-        ->and($layouts['poster']['regions'])->toBe(['nav', 'hero', 'facts', 'main', 'footer'])
-        ->and($layouts['board']['regions'])->toBe(['nav', 'hero', 'main', 'footer'])
-        ->and($layouts['journal']['regions'])->toBe(['nav', 'hero', 'story', 'gallery', 'main', 'footer'])
+        ->and($layouts['open']['regions'])->toBe(['nav', 'hero', 'main', 'band', 'footer'])
+        ->and($layouts['open']['summary'])->toStartWith('No arrangement decided in advance')
         ->and($layouts['focus']['regions'])->toBe(['header', 'main'])
         ->and($layouts['stacked']['regions'])->toBe(['nav', 'header', 'main'])
         ->and($layouts['workspace']['regions'])->toBe(['rail', 'list', 'detail']);
@@ -75,7 +71,7 @@ test('a layout\'s regions are the markers in its stub', function () {
 // specimen needs its reference, and a layout writes every tag bare: placed,
 // it is a page that answers 500 on every request.
 test('a component that cannot render bare is refused, naming what it needs', function () {
-    kit()->render('marketing', ['main' => ['specimen']]);
+    kit()->render('open', ['main' => ['specimen']]);
 })->throws(InvalidArgumentException::class, '<x-kit.specimen /> needs reference');
 
 test('ui:list --json gives deployer the kit apart from the reference library, and each prefab with what it draws', function () {
@@ -89,10 +85,10 @@ test('ui:list --json gives deployer the kit apart from the reference library, an
         ->and($list['prefabs'])->toMatchArray(['hours' => ['schedule'], 'menu' => ['menu'], 'booking' => ['booking']]);
 });
 
-// hero and band were added to marketing later; a schema written before them
-// names only the old three and has to go on building.
-test('a marketing schema older than hero and band still renders, with those two empty', function () {
-    $page = kit()->render('marketing', ['nav' => ['navbar'], 'main' => ['page-heading'], 'footer' => ['vertical-nav']]);
+// A schema that names only the header, main and the footer leaves the hero and
+// the band empty, and their frames hide themselves.
+test('an open schema with no hero and no band renders, with those two empty', function () {
+    $page = kit()->render('open', ['nav' => ['navbar'], 'main' => ['page-heading'], 'footer' => ['vertical-nav']]);
 
     expect($page)
         ->toContain('<x-kit.navbar />', '<x-kit.page-heading />', '<x-kit.vertical-nav />')
@@ -101,12 +97,12 @@ test('a marketing schema older than hero and band still renders, with those two 
 });
 
 /**
- * The marketing stub as a DOM, with the queries for the five frames a
+ * The open stub as a DOM, with the queries for the five frames a
  * direction styles, keyed by the region each one holds.
  *
  * @return array{DOMXPath, array<string, string>}
  */
-function marketingFrames(string $html): array
+function openFrames(string $html): array
 {
     $document = new DOMDocument;
     $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -122,8 +118,8 @@ function marketingFrames(string $html): array
 
 // A direction's CSS reaches the page through these frames and nothing else,
 // so a stub edit that moves a region out of one restyles a site silently.
-test('each marketing region sits in the frame a direction styles', function () {
-    [$xpath, $frames] = marketingFrames((string) file_get_contents(base_path('stubs/layouts/marketing.blade.php')));
+test('each open region sits in the frame a direction styles', function () {
+    [$xpath, $frames] = openFrames((string) file_get_contents(base_path('stubs/layouts/open.blade.php')));
 
     expect($xpath->query("//main/section/div[@class='wrap']")->length)->toBe(2);
 
@@ -144,11 +140,11 @@ test('a page of the seven sections and the prefabs puts every tag in its region\
         'footer' => ['site-footer'],
     ];
 
-    $page = kit()->render('marketing', $regions);
+    $page = kit()->render('open', $regions);
 
     expect($page)->not->toContain('region:');
 
-    [$xpath, $frames] = marketingFrames($page);
+    [$xpath, $frames] = openFrames($page);
 
     foreach ($regions as $region => $names) {
         $frame = $xpath->query($frames[$region])->item(0);
@@ -170,7 +166,7 @@ test('each component is written into its region, at the region\'s indentation', 
 // A tag given neither is written as before them, so a page that built then
 // builds to the same bytes.
 test('a component given an arrangement carries it, and the site header the theme picker after it', function () {
-    $page = kit()->render('marketing', ['nav' => ['site-header'], 'hero' => ['hero'], 'main' => ['section'], 'footer' => ['site-footer']], variants: [
+    $page = kit()->render('open', ['nav' => ['site-header'], 'hero' => ['hero'], 'main' => ['section'], 'footer' => ['site-footer']], variants: [
         'site-header' => 'centred', 'hero' => 'cover', 'section' => '', 'site-footer' => 'compact',
     ], themePicker: true);
 
@@ -186,7 +182,7 @@ test('a component given an arrangement carries it, and the site header the theme
 // classes deployer's drawing puts on the part, byte for byte — and the row is
 // the part's at its place: two of one tile sit apart.
 test('a part given a row carries it as its class, after the rest of its frame', function () {
-    $page = kit()->render('board', ['main' => ['section', 'media', 'map', 'media']], variants: ['section' => 'split'], rows: [
+    $page = kit()->render('stacked', ['main' => ['section', 'media', 'map', 'media']], variants: ['section' => 'split'], rows: [
         'main' => ['row', '', '', 'center'],
     ]);
 
@@ -199,25 +195,25 @@ test('a part given a row carries it as its class, after the rest of its frame', 
 });
 
 test('a row that is not one is refused', function () {
-    kit()->render('board', ['main' => ['map']], rows: ['main' => ['wide']]);
+    kit()->render('stacked', ['main' => ['map']], rows: ['main' => ['wide']]);
 })->throws(InvalidArgumentException::class, 'is not one');
 
 test('rows given as a list are refused', function () {
-    kit()->render('board', ['main' => ['map']], rows: [['row']]);
+    kit()->render('stacked', ['main' => ['map']], rows: [['row']]);
 })->throws(InvalidArgumentException::class, 'is a list');
 
 // The centred width is a column's, so every stub that lays a region out as a
 // grid says how many columns it has and how far apart.
 test('every grid stub declares its columns and its gap', function (string $layout) {
     expect((string) file_get_contents(base_path("stubs/layouts/{$layout}.blade.php")))->toContain('[--gap:', '[--cols:');
-})->with(['board', 'poster', 'stacked']);
+})->with(['stacked']);
 
 test('a region the layout does not have is refused', function () {
     kit()->render('console', ['sidebar' => ['side-nav']]);
 })->throws(InvalidArgumentException::class, 'no region called [sidebar]');
 
 test('a page is drawn in its palette and direction on its <html> alone', function () {
-    $page = kit()->render('split', ['hero' => ['hero']], 'harbour', 'hearth');
+    $page = kit()->render('open', ['hero' => ['hero']], 'harbour', 'hearth');
 
     expect($page)->toContain('<html lang="{{ str_replace(\'_\', \'-\', app()->getLocale()) }}" data-palette="harbour" data-direction="hearth">')
         ->and(kit()->look($page))->toBe(['palette' => 'harbour', 'direction' => 'hearth']);
@@ -232,7 +228,7 @@ test('a page is drawn in its palette and direction on its <html> alone', functio
 });
 
 test('a palette or a direction the kit does not draw is refused, naming the ones it does', function (?string $palette, ?string $direction, string $said) {
-    expect(fn () => kit()->render('split', [], $palette, $direction))->toThrow(InvalidArgumentException::class, $said);
+    expect(fn () => kit()->render('open', [], $palette, $direction))->toThrow(InvalidArgumentException::class, $said);
 })->with([
     'a palette' => ['teal', null, 'There is no palette called [teal] in this application\'s themes.css. There is: orchard, sandstone'],
     'a direction' => [null, 'lamplight', 'There is no direction called [lamplight] in this application\'s kit.css. There is: hearth, counter'],

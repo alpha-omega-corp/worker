@@ -26,7 +26,7 @@ use Throwable;
  * The schema is a file in the application, because it is the record of what the
  * page was built from and a session reuses it to build the next one:
  *
- *     {"layout": "split", "theme": "harbour", "direction": "hearth", "regions": {"nav": ["site-header"], "hero": ["hero"]}, "variants": {"hero": "cover"}, "themePicker": true}
+ *     {"layout": "open", "theme": "harbour", "direction": "hearth", "regions": {"nav": ["site-header"], "hero": ["hero"]}, "variants": {"hero": "cover"}, "themePicker": true}
  *
  * Built from the view's own mockup, resources/layouts/<view>.json, the page is
  * marked built there as deployer marks it, so the Design tab reads it built

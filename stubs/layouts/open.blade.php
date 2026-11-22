@@ -1,4 +1,4 @@
-{{-- journal: A magazine's rhythm — a lead photograph across the page, the story in one narrow column, broken once by a band of pictures — closing on a colophon rather than a sales band. For a winery, a chef's restaurant or a farm with something to tell. --}}
+{{-- open: No arrangement decided in advance: the site header, the footer, the page's own prefabs, and between them whatever the page needs, composed by whoever builds it. The one layout of a public site. --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-palette="orchard">
     <head>
@@ -11,26 +11,23 @@
             {{-- region:nav --}}
         </header>
 
+        {{-- Each part runs the full width and sets its own measure with .wrap; one nothing was placed in is hidden, so a schema older than hero and band builds the page it always did. --}}
         <main id="main" tabindex="-1" class="outline-none">
-            <section class="py-16 sm:py-24 [&:not(:has(>.wrap>*))]:hidden [&_h1]:text-display">
+            <section class="py-16 sm:py-24 [&:not(:has(>.wrap>*))]:hidden [&_h1]:text-display [&_h2]:text-display">
                 <div class="wrap">
                     {{-- region:hero --}}
                 </div>
             </section>
 
-            <div class="wrap max-w-3xl space-y-20 py-16 [&:not(:has(>*))]:hidden">
-                {{-- region:story --}}
+            <div class="wrap space-y-24 py-16 [&:not(:has(>*))]:hidden">
+                {{-- region:main --}}
             </div>
 
             <section class="bg-canvas-alt py-16 sm:py-24 [&:not(:has(>.wrap>*))]:hidden">
                 <div class="wrap">
-                    {{-- region:gallery --}}
+                    {{-- region:band --}}
                 </div>
             </section>
-
-            <div class="wrap max-w-3xl space-y-20 py-16 [&:not(:has(>*))]:hidden">
-                {{-- region:main --}}
-            </div>
         </main>
 
         <footer class="border-t border-rule">

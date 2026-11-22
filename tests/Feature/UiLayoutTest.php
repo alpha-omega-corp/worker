@@ -12,8 +12,8 @@ beforeEach(fn () => $this->site = aSiteOfItsOwn());
 afterEach(fn () => File::deleteDirectory($this->site));
 
 test('a page is built in its mockup\'s palette and direction, and marked built as deployer marks it', function () {
-    $schema = ['layout' => 'split', 'theme' => 'harbour', 'business' => 'bakery', 'direction' => 'hearth', 'regions' => [
-        'nav' => ['site-header'], 'hero' => ['hero'], 'visit' => [], 'footer' => ['site-footer'],
+    $schema = ['layout' => 'open', 'theme' => 'harbour', 'business' => 'bakery', 'direction' => 'hearth', 'regions' => [
+        'nav' => ['site-header'], 'hero' => ['hero'], 'main' => [], 'footer' => ['site-footer'],
     ]];
     aMockup('pages.menu', $schema);
 
@@ -23,11 +23,11 @@ test('a page is built in its mockup\'s palette and direction, and marked built a
         ->toContain('" data-palette="harbour" data-direction="hearth">', '<x-kit.hero />');
 
     // The digest deployer's uikit.version gives this schema.
-    expect(mockupOf('pages.menu'))->toBe([...$schema, 'builtAs' => '2dd0e62c6614']);
+    expect(mockupOf('pages.menu'))->toBe([...$schema, 'builtAs' => 'd428bb60da3d']);
 });
 
 test('a schema built into another view marks neither mockup built', function () {
-    aMockup('pages.menu', ['layout' => 'carte', 'regions' => ['lead' => ['section']]]);
+    aMockup('pages.menu', ['layout' => 'open', 'regions' => ['main' => ['section']]]);
 
     $this->artisan('ui:layout', ['schema' => 'resources/layouts/pages.menu.json', '--view' => 'pages.draft'])->assertSuccessful();
 
@@ -36,7 +36,7 @@ test('a schema built into another view marks neither mockup built', function () 
 });
 
 test('--replace builds a page again and keeps the components the site has made its own', function () {
-    aMockup('pages.menu', ['layout' => 'carte', 'regions' => ['lead' => ['section']]]);
+    aMockup('pages.menu', ['layout' => 'open', 'regions' => ['main' => ['section']]]);
     $this->artisan('ui:layout', ['schema' => 'resources/layouts/pages.menu.json', '--view' => 'pages.menu'])->assertSuccessful();
     File::put(resource_path('views/components/kit/section.blade.php'), 'the site\'s own section');
     File::put(resource_path('views/pages/menu.blade.php'), 'filled in since');
@@ -54,7 +54,7 @@ test('--replace builds a page again and keeps the components the site has made i
 });
 
 test('a palette the kit does not draw is refused, and nothing is written', function () {
-    aMockup('pages.menu', ['layout' => 'carte', 'theme' => 'teal', 'regions' => ['lead' => ['section']]]);
+    aMockup('pages.menu', ['layout' => 'open', 'theme' => 'teal', 'regions' => ['main' => ['section']]]);
 
     $this->artisan('ui:layout', ['schema' => 'resources/layouts/pages.menu.json', '--view' => 'pages.menu'])
         ->expectsOutputToContain('There is no palette called [teal]')
@@ -68,7 +68,7 @@ test('a palette the kit does not draw is refused, and nothing is written', funct
 // A site hands every page the same frame, so a page with no hero or header is
 // still given their arrangements and the picker.
 test('a page is built in its mockup\'s arrangements, passing over a part it does not place and the picker on a page with no header', function () {
-    aMockup('pages.menu', ['layout' => 'carte', 'regions' => ['lead' => ['section']], 'variants' => ['section' => 'split', 'hero' => 'cover'], 'themePicker' => true]);
+    aMockup('pages.menu', ['layout' => 'open', 'regions' => ['main' => ['section']], 'variants' => ['section' => 'split', 'hero' => 'cover'], 'themePicker' => true]);
 
     $this->artisan('ui:layout', ['schema' => 'resources/layouts/pages.menu.json', '--view' => 'pages.menu'])->assertSuccessful();
 
@@ -78,26 +78,26 @@ test('a page is built in its mockup\'s arrangements, passing over a part it does
 });
 
 test('the arrangements and the picker are digested as deployer digests them, and a schema with neither as before them', function () {
-    $schema = ['layout' => 'marketing', 'theme' => 'orchard', 'direction' => 'counter', 'regions' => [
+    $schema = ['layout' => 'open', 'theme' => 'orchard', 'direction' => 'counter', 'regions' => [
         'nav' => ['site-header'], 'hero' => ['hero'], 'main' => [], 'footer' => ['site-footer'],
     ]];
 
     // Each the digest deployer's uikit.version gives.
-    expect(Mockups::version([...$schema, 'variants' => ['site-header' => 'centred', 'hero' => 'cover', 'site-footer' => 'compact'], 'themePicker' => true]))->toBe('b38b04c781c8')
-        ->and(Mockups::version($schema))->toBe('e1045ae0dd96')
-        ->and(Mockups::version([...$schema, 'variants' => ['hero' => ''], 'themePicker' => false]))->toBe('e1045ae0dd96');
+    expect(Mockups::version([...$schema, 'variants' => ['site-header' => 'centred', 'hero' => 'cover', 'site-footer' => 'compact'], 'themePicker' => true]))->toBe('cebd13629f78')
+        ->and(Mockups::version($schema))->toBe('78e8e01fa7ab')
+        ->and(Mockups::version([...$schema, 'variants' => ['hero' => ''], 'themePicker' => false]))->toBe('78e8e01fa7ab');
 });
 
 test('the rows are digested as deployer digests them, and a schema with none as before them', function () {
-    $board = ['layout' => 'board', 'theme' => 'orchard', 'regions' => ['main' => ['menu', 'map', 'media']]];
+    $tiles = ['layout' => 'open', 'theme' => 'orchard', 'regions' => ['main' => ['menu', 'map', 'media']]];
 
     // Each the digest deployer's uikit.version gives.
-    expect(Mockups::version([...$board, 'rows' => ['main' => ['', 'row', 'center', '']]]))->toBe('68da6929b14f')
-        ->and(Mockups::version([...$board, 'rows' => ['main' => ['', ''], 'hero' => []]]))->toBe(Mockups::version($board));
+    expect(Mockups::version([...$tiles, 'rows' => ['main' => ['', 'row', 'center', '']]]))->toBe('9595083e4a64')
+        ->and(Mockups::version([...$tiles, 'rows' => ['main' => ['', ''], 'hero' => []]]))->toBe(Mockups::version($tiles));
 });
 
 test('a page is built with its rows on its tags', function () {
-    aMockup('pages.visit', ['layout' => 'board', 'regions' => ['main' => ['section', 'map']], 'rows' => ['main' => ['', 'center']]]);
+    aMockup('pages.visit', ['layout' => 'open', 'regions' => ['main' => ['section', 'map']], 'rows' => ['main' => ['', 'center']]]);
 
     $this->artisan('ui:layout', ['schema' => 'resources/layouts/pages.visit.json', '--view' => 'pages.visit'])->assertSuccessful();
 
@@ -108,7 +108,7 @@ test('a page is built with its rows on its tags', function () {
 // The word lands in an attribute, so only that is asked of it: whether the
 // component draws it is deployer's to check before it saves.
 test('an arrangement that is not a word, variants that are not an object or a picker that is not a boolean is refused, and nothing is written', function (array $given, string $said) {
-    aMockup('welcome', ['layout' => 'marketing', 'regions' => ['nav' => ['site-header'], 'hero' => ['hero']], ...$given]);
+    aMockup('welcome', ['layout' => 'open', 'regions' => ['nav' => ['site-header'], 'hero' => ['hero']], ...$given]);
 
     $this->artisan('ui:layout', ['schema' => 'resources/layouts/welcome.json'])
         ->expectsOutputToContain($said)
@@ -125,7 +125,7 @@ test('an arrangement that is not a word, variants that are not an object or a pi
 ]);
 
 test('on the base, the prefabs a page places are switched on, and building it again finds them on', function () {
-    aMockup('welcome', ['layout' => 'split', 'regions' => ['visit' => ['schedule', 'map']]]);
+    aMockup('welcome', ['layout' => 'open', 'regions' => ['main' => ['schedule', 'map']]]);
 
     $this->artisan('ui:layout', ['schema' => 'resources/layouts/welcome.json'])
         ->expectsOutputToContain('Switched on hours, map in config/site.php: run php artisan migrate')
@@ -142,7 +142,7 @@ test('on the base, the prefabs a page places are switched on, and building it ag
 // failed ui:layout as a page it may put back as it was.
 test('a prefab the base refuses to switch on is said, and the page stands unmarked', function (Closure $breakTheConfig) {
     $breakTheConfig();
-    aMockup('welcome', ['layout' => 'split', 'regions' => ['visit' => ['schedule']]]);
+    aMockup('welcome', ['layout' => 'open', 'regions' => ['main' => ['schedule']]]);
 
     $this->artisan('ui:layout', ['schema' => 'resources/layouts/welcome.json'])
         ->expectsOutputToContain('site:prefab enable hours refused, so the prefabs on this page draw nothing')
@@ -157,7 +157,7 @@ test('a prefab the base refuses to switch on is said, and the page stands unmark
 
 test('a page built with bare tags names the business in its header and footer from its identity, and a tag\'s own word wins', function () {
     Content::save('identity', ['name' => 'Boulangerie Favre', 'street' => 'Rue du Bourg 3', 'postcode' => '1003', 'city' => 'Lausanne', 'phone' => '021 312 45 67', 'email' => 'bonjour@favre.ch']);
-    aMockup('pages.visit', ['layout' => 'marketing', 'regions' => ['nav' => ['site-header'], 'footer' => ['site-footer']]]);
+    aMockup('pages.visit', ['layout' => 'open', 'regions' => ['nav' => ['site-header'], 'footer' => ['site-footer']]]);
     $this->artisan('ui:layout', ['schema' => 'resources/layouts/pages.visit.json', '--view' => 'pages.visit', '--path' => '/visit'])->assertSuccessful();
     $this->artisan('ui:layout', ['schema' => 'resources/layouts/pages.visit.json', '--view' => 'pages.story', '--path' => '/story'])->assertSuccessful();
     File::put($story = resource_path('views/pages/story.blade.php'), str_replace('<x-kit.site-header />', '<x-kit.site-header brand="Chez Favre" />', (string) file_get_contents($story)));
@@ -191,7 +191,7 @@ test('a page built with bare tags names the business in its header and footer fr
 // served — the theme menu among them, since the base binds it.
 test('a page built in its frame is served in it, its header offering the theme picker', function () {
     Content::save('identity', ['name' => 'Boulangerie Favre']);
-    aMockup('pages.visit', ['layout' => 'marketing', 'theme' => 'orchard', 'direction' => 'counter', 'regions' => [
+    aMockup('pages.visit', ['layout' => 'open', 'theme' => 'orchard', 'direction' => 'counter', 'regions' => [
         'nav' => ['site-header'], 'hero' => ['hero'], 'main' => [], 'footer' => ['site-footer'],
     ], 'variants' => ['site-header' => 'centred', 'hero' => 'cover', 'site-footer' => 'compact'], 'themePicker' => true]);
 
@@ -199,7 +199,7 @@ test('a page built in its frame is served in it, its header offering the theme p
 
     expect(file_get_contents(resource_path('views/pages/visit.blade.php')))
         ->toContain('<x-kit.site-header variant="centred" :theme-picker="true" />', '<x-kit.hero variant="cover" />', '<x-kit.site-footer variant="compact" />')
-        ->and(mockupOf('pages.visit')['builtAs'])->toBe('b38b04c781c8');
+        ->and(mockupOf('pages.visit')['builtAs'])->toBe('cebd13629f78');
 
     app(Pages::class)->routes();
     Route::getRoutes()->refreshNameLookups();
@@ -216,7 +216,7 @@ test('a page built in its frame is served in it, its header offering the theme p
 });
 
 test('--description gives the page its meta description', function () {
-    aMockup('pages.menu', ['layout' => 'carte', 'regions' => ['lead' => ['section']]]);
+    aMockup('pages.menu', ['layout' => 'open', 'regions' => ['main' => ['section']]]);
 
     $this->artisan('ui:layout', ['schema' => 'resources/layouts/pages.menu.json', '--view' => 'pages.menu', '--path' => '/menu', '--description' => 'La carte de saison.'])
         ->assertSuccessful();
@@ -227,7 +227,7 @@ test('--description gives the page its meta description', function () {
 // Each prefab's tag is written bare, so each has to draw the site's rows, or
 // none, from its own tables alone: one that throws is every request a 500.
 test('a page of all nine prefabs, built bare and migrated, answers', function () {
-    aMockup('welcome', ['layout' => 'marketing', 'regions' => [
+    aMockup('welcome', ['layout' => 'open', 'regions' => [
         'main' => ['menu', 'schedule', 'catalogue', 'map', 'gallery', 'team', 'events', 'faq', 'booking'],
     ]]);
 
